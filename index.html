@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cédric Olivier Tzeuton · Builder, Applied AI &amp; Venture</title>
+  <link rel="icon" type="image/jpeg" href="./assets/cedric-portrait.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+          },
+          colors: {
+            stonecream: '#F5F3EE',
+            obsidian: '#0B0D0C',
+            forest: '#14281D',
+            sage: '#8DA894',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --stonecream: #F5F3EE;
+      --obsidian: #0B0D0C;
+      --forest: #14281D;
+      --sage: #8DA894;
+    }
+    html, body {
+      background-color: var(--obsidian);
+      color: var(--stonecream);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    .font-editorial-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      letter-spacing: -0.04em;
+      line-height: 0.92;
+    }
+    .ornament {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    @keyframes curtainLift {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(-100%); }
+    }
+    .curtain-animate {
+      animation: curtainLift 0.7s cubic-bezier(0.77, 0, 0.175, 1) 0.1s forwards;
+    }
+    @keyframes marqueeLeft {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-left {
+      display: flex;
+      width: max-content;
+      animation: marqueeLeft 34s linear infinite;
+    }
+    .marquee-left:hover {
+      animation-play-state: paused;
+    }
+    /* Scroll Reveal */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Trajectory SVG draw animation */
+    .arc-draw {
+      stroke-dasharray: 160;
+      stroke-dashoffset: 160;
+      transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+    .reveal-item.is-visible .arc-draw {
+      stroke-dashoffset: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .curtain-animate {
+        animation: none;
+        display: none;
+      }
+    }
+    /* Adaptive Minimalist Pill Nav */
+    .nav-pill {
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+    .nav-pill:active {
+      transform: scale(0.97);
+    }
+    body.nav-on-dark .nav-pill {
+      background-color: rgba(11, 13, 12, 0.68);
+      color: #F5F3EE;
+      border-color: rgba(245, 243, 238, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    body.nav-on-dark .nav-pill:hover,
+    body.nav-on-dark .nav-pill.is-active {
+      background-color: #F5F3EE;
+      color: #0B0D0C;
+      border-color: #F5F3EE;
+    }
+    body.nav-on-light .nav-pill {
+      background-color: rgba(245, 243, 238, 0.85);
+      color: #0B0D0C;
+      border-color: rgba(11, 13, 12, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    body.nav-on-light .nav-pill:hover,
+    body.nav-on-light .nav-pill.is-active {
+      background-color: #14281D;
+      color: #F5F3EE;
+      border-color: #14281D;
+    }
+    .drawer-scroll::-webkit-scrollbar { width: 5px; }
+    .drawer-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="nav-on-dark selection:bg-forest selection:text-stonecream">
+  <!-- Scroll Progress Hairline -->
+  <div id="scrollProgressBar" class="fixed top-0 left-0 h-[2px] bg-sage z-50 w-0 pointer-events-none transition-[width] duration-75"></div>
+
+  <!-- Minimalist Entrance Curtain -->
+  <div id="entranceCurtain" class="fixed inset-0 z-50 bg-obsidian flex items-center justify-center pointer-events-none curtain-animate">
+    <span class="font-editorial-display text-2xl sm:text-3xl text-stonecream uppercase">
+      Cédric <span class="ornament text-3xl sm:text-4xl text-sage">tzeuton</span>
+    </span>
+  </div>
+
+  <a href="#about" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-stonecream focus:text-obsidian focus:px-4 focus:py-2 focus:rounded-full">Skip to content</a>
+
+  <!-- Ultra-Clean Adaptive Pill Navigation -->
+  <header class="fixed top-0 inset-x-0 z-40 px-4 sm:px-10 py-4 sm:py-5 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <a href="#about" class="nav-pill w-10 h-10 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center text-xs font-medium tracking-wider" aria-label="Home">CT</a>
+        <nav class="hidden md:flex items-center gap-1.5">
+          <a href="#journey" data-nav-target="journey" class="nav-pill px-3.5 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5">
+            <span class="active-dot hidden w-1.5 h-1.5 rounded-full bg-sage"></span>
+            <span>About</span>
+          </a>
+          <a href="#track-record" data-nav-target="track-record" class="nav-pill px-3.5 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5">
+            <span class="active-dot hidden w-1.5 h-1.5 rounded-full bg-sage"></span>
+            <span>Track record</span>
+          </a>
+          <a href="#expertise" data-nav-target="expertise" class="nav-pill px-3.5 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5">
+            <span class="active-dot hidden w-1.5 h-1.5 rounded-full bg-sage"></span>
+            <span>Expertise</span>
+          </a>
+          <a href="#signals" data-nav-target="signals" class="nav-pill px-3.5 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5">
+            <span class="active-dot hidden w-1.5 h-1.5 rounded-full bg-sage"></span>
+            <span>Signals</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <a href="#contact" data-nav-target="contact" class="nav-pill px-4 py-2 sm:py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5">
+          <span class="active-dot hidden w-1.5 h-1.5 rounded-full bg-sage"></span>
+          <span>Contact</span>
+        </a>
+        <button id="mobileMenuOpenBtn" type="button" class="nav-pill md:hidden px-4 py-2 rounded-full border text-xs font-medium" aria-label="Open menu">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Full-Screen Editorial Menu Overlay -->
+  <div id="mobileMenuOverlay" class="hidden fixed inset-0 z-50 bg-obsidian text-stonecream flex flex-col justify-between p-6 sm:p-10">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-mono uppercase tracking-[0.2em] text-sage">Navigate</span>
+      <button id="mobileMenuCloseBtn" type="button" class="px-4 py-2 rounded-full border border-white/20 text-xs font-medium text-stonecream hover:bg-stonecream hover:text-obsidian transition-colors">Close</button>
+    </div>
+
+    <nav class="space-y-4 my-auto">
+      <a href="#journey" class="mobile-nav-link block font-editorial-display text-4xl sm:text-5xl uppercase hover:text-sage transition-colors"><span class="text-sm font-mono text-sage mr-3">01</span>About</a>
+      <a href="#track-record" class="mobile-nav-link block font-editorial-display text-4xl sm:text-5xl uppercase hover:text-sage transition-colors"><span class="text-sm font-mono text-sage mr-3">02</span>Track record</a>
+      <a href="#expertise" class="mobile-nav-link block font-editorial-display text-4xl sm:text-5xl uppercase hover:text-sage transition-colors"><span class="text-sm font-mono text-sage mr-3">03</span>Expertise</a>
+      <a href="#signals" class="mobile-nav-link block font-editorial-display text-4xl sm:text-5xl uppercase hover:text-sage transition-colors"><span class="text-sm font-mono text-sage mr-3">04</span>Signals</a>
+      <a href="#contact" class="mobile-nav-link block font-editorial-display text-4xl sm:text-5xl uppercase hover:text-sage transition-colors"><span class="text-sm font-mono text-sage mr-3">05</span>Contact</a>
+    </nav>
+
+    <div class="flex items-center justify-between pt-6 border-t border-white/15">
+      <span id="mobileMenuRegion" class="text-xs font-mono tracking-widest text-slate-400">AFRICA · ASIA · EUROPE · LATAM</span>
+      <button id="openEditorMobileBtn" type="button" class="text-xs underline underline-offset-4 text-slate-300">Editor</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- 01. HERO (FULL-BLEED STUDIO BLUE COUCH + PARALLAX) -->
+    <section id="about" data-surface="dark" class="relative min-h-[100svh] bg-obsidian text-stonecream flex flex-col justify-between px-5 sm:px-10 pt-28 pb-10 overflow-hidden">
+      <div class="absolute inset-0 overflow-hidden">
+        <img id="heroPhotoImg" src="./assets/cedric-blue-couch.png" alt="Cédric Tzeuton seated on a blue couch" onerror="this.style.display='none'" class="w-full h-full object-cover object-[50%_20%] will-change-transform" />
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/35 via-transparent to-obsidian/80"></div>
+        <div class="absolute inset-x-0 bottom-0 h-44 sm:h-52 bg-gradient-to-t from-obsidian/95 via-obsidian/65 to-transparent"></div>
+      </div>
+
+      <div class="relative z-10 max-w-7xl w-full mx-auto flex items-center justify-between">
+        <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-stonecream/85">
+          <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+          <span id="heroRegion">AFRICA · ASIA · EUROPE · LATAM</span>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-7xl w-full mx-auto my-auto py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-8">
+          <h1 class="font-editorial-display uppercase text-[14vw] sm:text-[11.5vw] lg:text-[9.5vw] text-stonecream select-none drop-shadow-[0_2px_18px_rgba(11,13,12,0.55)]">
+            <span id="heroFirstName" class="block will-change-transform">Cédric</span>
+            <span id="heroLastName" class="block lg:pl-24 ornament lowercase text-[16vw] sm:text-[13vw] lg:text-[10.5vw] text-sage will-change-transform">tzeuton</span>
+          </h1>
+        </div>
+
+        <div class="lg:col-span-4 lg:pb-2">
+          <p id="heroRole" class="text-lg sm:text-xl font-normal tracking-tight text-stonecream">
+            Builder × Applied AI × Venture
+          </p>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-7xl w-full mx-auto space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <p class="lg:col-start-7 lg:col-span-6 text-sm sm:text-[15px] font-light text-stonecream/90 leading-relaxed">
+            I've spent my career building companies, working with ambitious founders, connecting capital with technology, and investing in what comes next, with a belief that progress is best when it creates opportunity more widely.
+          </p>
+        </div>
+        <div class="pt-5 border-t border-white/15 flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-stonecream/70">
+          <span>01 / Profile</span>
+          <span>Scroll</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. ABOUT & GLOBAL JOURNEY (WARM CREAM-STONE) -->
+    <section id="journey" data-surface="light" class="bg-stonecream text-obsidian px-5 sm:px-10 py-20 sm:py-36">
+      <div class="max-w-7xl mx-auto space-y-20 sm:space-y-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start reveal-item">
+          <div class="lg:col-span-5">
+            <div class="text-xs font-mono uppercase tracking-[0.2em] text-forest mb-4">01 · About</div>
+            <h2 class="font-editorial-display uppercase text-5xl sm:text-7xl">
+              Build <span class="ornament lowercase text-forest">&amp;</span> Grow
+            </h2>
+          </div>
+          <div class="lg:col-span-7 pt-1">
+            <p id="heroBio" class="text-base sm:text-xl font-light text-obsidian/85 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 3-Stage Global Trajectory: Africa -> Asia -> Europe & LATAM -->
+        <div class="pt-12 sm:pt-14 border-t border-obsidian/15 reveal-item">
+          <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-forest mb-8">Global Footprint</div>
+          <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 lg:gap-4 items-center mb-12">
+            <!-- Node 1: Africa -->
+            <div class="lg:col-span-3 space-y-1.5 group">
+              <span class="font-editorial-display uppercase text-3xl sm:text-4xl block group-hover:text-forest transition-colors">Africa</span>
+              <span class="block text-xs font-mono uppercase tracking-wider text-obsidian/60">Kinshasa · Kigali</span>
+              <span class="block text-xs text-obsidian/70">KPMG · ALU Mentor</span>
+            </div>
+
+            <!-- Arrow 1: Africa -> Asia -->
+            <div class="lg:col-span-1 flex items-center lg:justify-center">
+              <svg viewBox="0 0 96 36" class="w-16 lg:w-full h-7 text-forest rotate-90 lg:rotate-0 my-1 lg:my-0" fill="none" aria-hidden="true">
+                <path d="M4 24 C 28 4, 62 4, 88 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="arc-draw"/>
+                <path d="M81 14 L90 21 L80 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- Node 2: Asia -->
+            <div class="lg:col-span-3 space-y-1.5 group">
+              <span class="font-editorial-display uppercase text-3xl sm:text-4xl block group-hover:text-forest transition-colors">Asia</span>
+              <span class="block text-xs font-mono uppercase tracking-wider text-obsidian/60">Singapore · Kuala Lumpur</span>
+              <span class="block text-xs text-obsidian/70">Gushcloud · Lyo Media · BigPay</span>
+            </div>
+
+            <!-- Arrow 2: Asia -> Europe & LATAM -->
+            <div class="lg:col-span-1 flex items-center lg:justify-center">
+              <svg viewBox="0 0 96 36" class="w-16 lg:w-full h-7 text-forest rotate-90 lg:rotate-0 my-1 lg:my-0" fill="none" aria-hidden="true">
+                <path d="M4 24 C 28 4, 62 4, 88 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="arc-draw"/>
+                <path d="M81 14 L90 21 L80 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- Node 3: Europe & LATAM -->
+            <div class="lg:col-span-3 lg:text-right space-y-1.5 group">
+              <span class="font-editorial-display uppercase text-3xl sm:text-4xl block group-hover:text-forest transition-colors">Europe <span class="ornament lowercase text-forest">&amp;</span> LATAM</span>
+              <span class="block text-xs font-mono uppercase tracking-wider text-obsidian/60">Paris · Berlin · Lima · NYC</span>
+              <span class="block text-xs text-obsidian/70">AWS · Stoyo · Angel (Doorman, Handled)</span>
+            </div>
+          </div>
+
+          <div id="timelineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-obsidian/15 divide-y sm:divide-y-0 sm:divide-x divide-obsidian/15"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. TRACK RECORD (STICKY LEFT + SCROLL-REVEAL CHAPTERS) -->
+    <section id="track-record" data-surface="light" class="bg-stonecream text-obsidian border-t border-obsidian/15 px-5 sm:px-10 py-20 sm:py-36">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-start">
+        <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-6 reveal-item">
+          <div class="text-xs font-mono uppercase tracking-[0.2em] text-forest">02 · Track Record</div>
+          <h2 class="font-editorial-display uppercase text-5xl sm:text-6xl leading-[0.94]">
+            Founder.<br/>
+            Operator.<br/>
+            <span class="ornament lowercase text-forest">Investor.</span>
+          </h2>
+          <div id="trackFilterBar" class="flex flex-wrap gap-2 pt-2"></div>
+        </div>
+
+        <div id="trackRecordList" class="lg:col-span-7 lg:border-l lg:border-obsidian/15 lg:pl-12 divide-y divide-obsidian/15"></div>
+      </div>
+    </section>
+
+    <!-- 04. EXPERTISE (DEEP FOREST GREEN + MARQUEE) -->
+    <section id="expertise" data-surface="dark" class="bg-forest text-stonecream py-20 sm:py-36 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10 space-y-14 sm:space-y-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end reveal-item">
+          <div class="lg:col-span-6">
+            <div class="text-xs font-mono uppercase tracking-[0.2em] text-sage mb-3">03 · Expertise</div>
+            <h2 class="font-editorial-display uppercase text-5xl sm:text-7xl">
+              How I <span class="ornament lowercase text-sage">work</span>
+            </h2>
+          </div>
+          <div class="lg:col-span-6">
+            <p id="expertiseNarrative" class="text-base sm:text-lg font-light text-stonecream/80 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div id="expertiseRolesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-y border-stonecream/15 divide-y sm:divide-y-0 sm:divide-x divide-stonecream/15 reveal-item"></div>
+      </div>
+
+      <div class="mt-16 sm:mt-20 border-y border-stonecream/15 py-6 sm:py-7 overflow-hidden">
+        <div id="expertiseMarquee" class="marquee-left items-center gap-8 sm:gap-10"></div>
+      </div>
+    </section>
+
+    <!-- 05. SIGNALS (OBSIDIAN STICKY LEFT + REVEAL ROWS) -->
+    <section id="signals" data-surface="dark" class="bg-obsidian text-stonecream px-5 sm:px-10 py-20 sm:py-36">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-start">
+        <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-6 reveal-item">
+          <div class="text-xs font-mono uppercase tracking-[0.2em] text-sage">04 · Signals</div>
+          <h2 class="font-editorial-display uppercase text-5xl sm:text-7xl">
+            Signals<span class="ornament text-sage">.</span>
+          </h2>
+          <p class="text-sm text-slate-400">Education · Awards · Press · Writing</p>
+          <div id="signalsTabBar" class="flex flex-wrap gap-2 pt-2"></div>
+        </div>
+
+        <div id="signalsContent" class="lg:col-span-8 lg:border-l lg:border-white/15 lg:pl-12 space-y-14"></div>
+      </div>
+    </section>
+
+    <!-- 06. CONTACT & BIG-TYPE FOOTER (WARM CREAM-STONE) -->
+    <section id="contact" data-surface="light" class="bg-stonecream text-obsidian px-5 sm:px-10 pt-20 sm:pt-32 pb-10">
+      <div class="max-w-7xl mx-auto space-y-16 sm:space-y-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-start reveal-item">
+          <div class="lg:col-span-5 space-y-6">
+            <div class="text-xs font-mono uppercase tracking-[0.2em] text-forest">05 · Contact</div>
+            <h2 id="contactHeadline" class="font-editorial-display uppercase text-4xl sm:text-5xl leading-[0.96]">
+              Building what's next <span class="ornament lowercase text-forest">&amp;</span> making room for more.
+            </h2>
+
+            <div class="flex items-center gap-4 pt-2">
+              <div class="w-14 h-14 rounded-full overflow-hidden border border-obsidian/20 bg-obsidian shrink-0">
+                <img id="portraitPhotoImg" src="./assets/cedric-portrait.jpg" alt="Portrait of Cédric Tzeuton" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+              </div>
+              <div>
+                <div id="footerName" class="text-base font-medium">Cédric Olivier Tzeuton</div>
+                <div id="footerRole" class="text-xs text-obsidian/65">Builder × Applied AI × Venture</div>
+              </div>
+            </div>
+
+            <div id="socialLinksRow" class="flex flex-wrap gap-4 pt-2"></div>
+          </div>
+
+          <!-- Minimalist Underline-Only Form -->
+          <div class="lg:col-span-7">
+            <form id="contactForm" class="space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label for="contactName" class="block text-[11px] font-mono uppercase tracking-widest text-obsidian/55 mb-1">Name</label>
+                  <input id="contactName" type="text" required placeholder="Your name" class="w-full bg-transparent border-b border-obsidian/25 py-2.5 text-sm text-obsidian placeholder-obsidian/35 focus:outline-none focus:border-forest rounded-none" />
+                </div>
+                <div>
+                  <label for="contactEmail" class="block text-[11px] font-mono uppercase tracking-widest text-obsidian/55 mb-1">Email</label>
+                  <input id="contactEmail" type="email" required placeholder="you@company.com" class="w-full bg-transparent border-b border-obsidian/25 py-2.5 text-sm text-obsidian placeholder-obsidian/35 focus:outline-none focus:border-forest rounded-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="contactTopic" class="block text-[11px] font-mono uppercase tracking-widest text-obsidian/55 mb-1">What would you like to discuss?</label>
+                <select id="contactTopic" class="w-full bg-transparent border-b border-obsidian/25 py-2.5 text-sm text-obsidian focus:outline-none focus:border-forest rounded-none">
+                  <option value="Frontier AI / Forward Deployed">Frontier AI · Forward Deployed Engineering</option>
+                  <option value="Venture Capital / Partner">Venture Capital · Investing &amp; Ecosystem</option>
+                  <option value="Advisor / Advisory Board Member">Advisor / Advisory Board Member</option>
+                  <option value="Co-Founder / New Venture">Building a New Business or Fund</option>
+                  <option value="Speaker / Mentor">Mentor / Speaker</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="contactNote" class="block text-[11px] font-mono uppercase tracking-widest text-obsidian/55 mb-1">Your note</label>
+                <textarea id="contactNote" rows="3" required placeholder="Share a bit of context on what you're building..." class="w-full bg-transparent border-b border-obsidian/25 py-2.5 text-sm text-obsidian placeholder-obsidian/35 focus:outline-none focus:border-forest rounded-none"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <span class="text-xs text-obsidian/55">Sends to <span id="displayContactEmail">cedrictz@amazon.com</span></span>
+                <button type="submit" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-obsidian text-stonecream text-sm font-medium hover:bg-forest transition-colors">
+                  <span>Send note</span>
+                  <span>↗</span>
+                </button>
+              </div>
+
+              <div id="contactFormFeedback" class="hidden rounded-xl border border-forest/25 bg-forest/5 px-4 py-3 text-sm text-forest"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Full-Width Big-Type Footer Wordmark -->
+        <div class="pt-10 border-t border-obsidian/15 flex items-center justify-between gap-3 sm:gap-4 select-none">
+          <span class="font-editorial-display uppercase text-[11.5vw] sm:text-[8.5vw] leading-none">Cédric</span>
+          <div class="w-12 h-16 sm:w-24 sm:h-28 rounded-xl overflow-hidden border border-obsidian/20 bg-obsidian shrink-0">
+            <img id="footerWordmarkImg" src="./assets/cedric-portrait.jpg" alt="Cédric Tzeuton" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          </div>
+          <span class="font-editorial-display uppercase text-[11.5vw] sm:text-[8.5vw] leading-none">Tzeuton</span>
+        </div>
+
+        <!-- Bottom Bar -->
+        <footer class="pt-6 border-t border-obsidian/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-obsidian/60">
+          <div id="footerCopyright">© 2026 Cédric Olivier Tzeuton · AFRICA · ASIA · EUROPE · LATAM</div>
+          <div class="flex items-center gap-6">
+            <button id="openPrivacyBtn" type="button" class="hover:text-obsidian underline underline-offset-4 transition-colors">Privacy</button>
+            <button id="openEditorFooterBtn" type="button" class="inline-flex items-center gap-1.5 hover:text-obsidian underline underline-offset-4 transition-colors">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              <span>Editor</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Privacy Modal -->
+  <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stonecream text-obsidian rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-obsidian/15 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Privacy Notice</h3>
+        <button id="closePrivacyBtn" type="button" class="p-1.5 rounded-lg hover:bg-obsidian/10" aria-label="Close privacy notice">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-sm text-obsidian/75 leading-relaxed">
+        This independent static website uses zero third-party ad trackers or analytics cookies. Edits made in the built-in Editor stay in your browser's local storage until you export JSON or download your updated HTML file.
+      </p>
+      <div class="pt-2 flex justify-end">
+        <button id="closePrivacyOkBtn" type="button" class="px-5 py-2 rounded-full bg-obsidian text-stonecream text-xs font-medium hover:bg-forest transition-colors">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Independent Site Editor Drawer -->
+  <div id="editorBackdrop" class="hidden fixed inset-0 z-50 bg-obsidian/60 backdrop-blur-sm flex justify-end">
+    <div class="bg-white text-obsidian w-full max-w-xl h-full flex flex-col shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold">Independent Site Editor</h3>
+          <p class="text-xs text-slate-500">Edit live, swap studio portraits, export JSON for Gemini, or download standalone HTML.</p>
+        </div>
+        <button id="closeEditorBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Close editor">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto drawer-scroll p-6 space-y-6">
+        <div class="rounded-xl bg-stonecream border border-slate-200 p-4 space-y-3">
+          <div class="text-xs font-semibold uppercase tracking-wider">Portability &amp; Hosting</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="downloadHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-obsidian text-stonecream text-xs font-medium hover:bg-forest transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download index.html</span>
+            </button>
+            <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium hover:bg-slate-50 transition-colors">
+              <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+              <span>Export site-data.json</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Import JSON</span>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="resetDataBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-medium hover:bg-rose-50 transition-colors">
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-xs font-mono uppercase tracking-widest text-forest">Your Studio Media Library (Click to Set Hero)</h4>
+          <div id="mediaLibraryGrid" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-slate-200">
+          <h4 class="text-xs font-mono uppercase tracking-widest text-forest">Profile &amp; Hero</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Name</label>
+              <input id="edName" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Regions</label>
+              <input id="edRegion" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Role Tagline</label>
+            <input id="edRole" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Bio</label>
+            <textarea id="edBio" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-slate-200">
+          <h4 class="text-xs font-mono uppercase tracking-widest text-forest">Links &amp; Contact Form</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">LinkedIn URL</label>
+              <input id="edLinkedin" type="url" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Medium URL</label>
+              <input id="edMedium" type="url" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">GitHub URL</label>
+              <input id="edGithub" type="url" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Contact Email</label>
+              <input id="edContactEmail" type="email" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Form Endpoint (Formspree)</label>
+              <input id="edFormEndpoint" type="url" placeholder="https://formspree.io/f/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-mono uppercase tracking-widest text-forest">Full Site JSON</h4>
+            <button id="applyJsonBtn" type="button" class="px-3 py-1 rounded-md bg-forest text-white text-xs font-medium hover:bg-obsidian">Apply JSON</button>
+          </div>
+          <textarea id="edRawJson" rows="10" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-[11px] leading-relaxed"></textarea>
+          <p id="edJsonStatus" class="text-xs text-slate-500"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-full bg-obsidian text-stonecream border border-white/15 px-4 py-2.5 text-xs font-medium shadow-lg"></div>
+
+  <script>
+    const STUDIO_PHOTOS = [
+      { label: "Blue Couch Hero", url: "./assets/cedric-blue-couch.png" },
+      { label: "Contact Headshot", url: "./assets/cedric-portrait.jpg" },
+      { label: "Wide Portrait", url: "./assets/cedric-portrait-wide.png" },
+      { label: "Standing Portrait", url: "./assets/cedric-portrait-standing.png" },
+      { label: "Smiling Portrait", url: "./assets/cedric-portrait-smile.png" },
+      { label: "Seated Portrait", url: "./assets/cedric-portrait-seated.png" }
+    ];
+
+    const DEFAULT_SITE_DATA = {
+      "name": "Cédric Olivier Tzeuton",
+      "region": "AFRICA · ASIA · EUROPE · LATAM",
+      "role": "Builder × Applied AI × Venture",
+      "bio": "I started as a founder, and it shapes how I build and invest today. Over six years at AWS, I backed 300+ strategic startups with up to $200K each, working one-on-one with founders and CTOs on technical architecture, applied AI deployment, and go-to-market. Before that, I co-founded Gushcloud in Southeast Asia (exited to Yello Mobile), built a 3,700-member CTO community, and earned an MBA from IE Business School and HEC Paris. Today I focus on frontier AI deployment, early-stage venture, and backing exceptional founders across Europe and Africa.",
+      "heroPhoto": "./assets/cedric-blue-couch.png",
+      "portraitPhoto": "./assets/cedric-portrait.jpg",
+      "contactHeadline": "BUILDING WHAT'S NEXT & MAKING ROOM FOR MORE.",
+      "contactEmail": "cedrictz@amazon.com",
+      "formEndpoint": "",
+      "socials": [
+        { "label": "LinkedIn", "url": "https://www.linkedin.com/in/cedrictzeuton/" },
+        { "label": "Medium", "url": "https://medium.com/@tzeuc" },
+        { "label": "GitHub", "url": "https://github.com/cedrictzeuton" }
+      ],
+      "timeline": [
+        { "period": "2012 / 2013", "label": "KPMG · Kinshasa" },
+        { "period": "2013 / 2018", "label": "Gushcloud & Lyo Media · SEA" },
+        { "period": "2018 / 2019", "label": "EIR · Stoyo (Berlin) & BigPay (KL)" },
+        { "period": "2020 / Now", "label": "AWS (Paris) · ALU Mentor · Angel" }
+      ],
+      "trackRecord": [
+        {
+          "id": "01",
+          "era": "PARIS · DEC 2020 / PRESENT",
+          "org": "Amazon Web Services (AWS)",
+          "role": "Venture Builder",
+          "summary": "Six years in Venture Engagement advising and backing strategic startups one-on-one across business and technical architecture, while building a 3,700-member CTO community and a network across Accel, Balderton, Eurazeo, General Catalyst, Partech, Northzone, and Elaia.",
+          "kpis": [
+            { "value": "300+", "label": "Startups backed (up to $200K)" },
+            { "value": "3,700", "label": "CTO community members" }
+          ]
+        },
+        {
+          "id": "02",
+          "era": "EUROPE, LATAM & AFRICA · 2022 / PRESENT",
+          "org": "Angel & ALU Mentor",
+          "role": "Investor",
+          "summary": "Early-stage angel investor backing ambitious founders, including Doorman (Endeavor 2023, Lima) and Handled (YC S24, New York), alongside mentoring at The African Leadership University (Kigali).",
+          "kpis": [
+            { "value": "2", "label": "Angel investments (Doorman · Handled YC S24)" }
+          ]
+        },
+        {
+          "id": "03",
+          "era": "BERLIN & KUALA LUMPUR · 2018 / 2019",
+          "org": "BigPay & Stoyo",
+          "role": "Operator",
+          "summary": "Entrepreneur in Residence at BigPay (reaching 700,000 active users in Malaysia within a year of launch) and Stoyo in Berlin (7 of the top 10 commercial videos on Facebook Germany, €5M round, #1 fastest-growing ad startup).",
+          "kpis": [
+            { "value": "700K", "label": "BigPay active users" },
+            { "value": "€5M", "label": "Stoyo round (#1 Germany)" }
+          ]
+        },
+        {
+          "id": "04",
+          "era": "SINGAPORE & KUALA LUMPUR · 2013 / 2018",
+          "org": "Gushcloud & Lyo Media Network",
+          "role": "Founder",
+          "summary": "Co-founded Gushcloud (seed-backed by Alibaba co-founder John Wu) and Lyo Media Network, scaling to 1B+ monthly impressions across Southeast Asia before exiting to Yello Mobile in a $10M+ acquisition.",
+          "kpis": [
+            { "value": "1B+", "label": "Monthly impressions" },
+            { "value": "$10M+", "label": "Exit to Yello Mobile" }
+          ]
+        },
+        {
+          "id": "05",
+          "era": "KINSHASA, DRC · 2012 / 2013",
+          "org": "KPMG",
+          "role": "Consultant",
+          "summary": "Management consulting supporting organizations on strategy, processes, and technology implementation.",
+          "kpis": []
+        }
+      ],
+      "expertise": {
+        "narrative": "I operate at the intersection of technical execution and venture capital, equally at home shipping applied AI systems alongside engineering teams, advising founders from zero to one, or sourcing and backing early-stage companies.",
+        "roles": [
+          "Forward Deployed AI",
+          "Venture Partner / Investor",
+          "Advisor / Board Member",
+          "0→1 Operator",
+          "ALU Mentor & Speaker"
+        ],
+        "topics": [
+          "Applied AI",
+          "Forward Deployed",
+          "Early-Stage VC",
+          "Python & ML",
+          "CTO Community",
+          "Europe & Africa",
+          "0→1 Execution",
+          "AWS Architecture"
+        ]
+      },
+      "signals": {
+        "education": [
+          { "school": "HEC Paris", "detail": "MBA" },
+          { "school": "IE Business School", "detail": "MBA · IE Talent Scholarship" },
+          { "school": "Le Wagon", "detail": "Data Analytics & Machine Learning" },
+          { "school": "McGill University", "detail": "University" },
+          { "school": "Lycée International de St. Germain-en-Laye", "detail": "International Baccalaureate" }
+        ],
+        "awards": [
+          { "title": "IE Talent Scholarship", "org": "IE Business School" },
+          { "title": "Most Innovative Technology by a Media Owner", "org": "The Spark Awards for Media Excellence" },
+          { "title": "Best Website by a Media Owner", "org": "The Spark Awards for Media Excellence" },
+          { "title": "Spartan Race Super & Sprint Finisher", "org": "Endurance" }
+        ],
+        "certifications": [
+          "AWS Certified AI Practitioner · Amazon Web Services",
+          "AWS Certified Cloud Practitioner · Amazon Web Services",
+          "Data Analytics & Machine Learning · Le Wagon"
+        ],
+        "languages": ["French (Native)", "English (Native)", "Medumba (Native)", "Spanish (Working)", "Bahasa Malaysia (Elementary)"],
+        "mentions": ["FirstClasse Malaysia", "Digital News Asia", "Les Pépites Tech", "Neotech", "AfricArena"],
+        "writing": [
+          {
+            "title": "This Is How Innovation Really Works",
+            "publication": "Mac O'Clock · February 2020",
+            "excerpt": "Let's discuss the “Apple craze” or how a Californian company was able to build the most valuable company in world history. As defined by the father of The Diffusion of Innovation Theory : Innovation is an idea, practice …",
+            "url": "https://medium.com/macoclock/this-is-how-innovation-really-works-675e256de5e3?source=rss-2dafdd96497a------2"
+          }
+        ],
+        "allWritingUrl": "https://medium.com/@tzeuc"
+      }
+    };
+
+    const STORAGE_KEY = "cedric_minimalist_site_v9";
+    let siteData = loadSiteData();
+    let activeTrackFilter = "All";
+    let activeSignalsTab = "All";
+    let lenisInstance = null;
+
+    function loadSiteData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SITE_DATA));
+    }
+
+    function saveSiteData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(siteData));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Smooth Scroll Engine (Lenis + Parallax + Scroll Reveals)
+    function initScrollingEngine() {
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reducedMotion && typeof Lenis !== "undefined" && !lenisInstance) {
+        try {
+          lenisInstance = new Lenis({
+            duration: 1.15,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            touchMultiplier: 1.5
+          });
+          function raf(time) {
+            lenisInstance.raf(time);
+            requestAnimationFrame(raf);
+          }
+          requestAnimationFrame(raf);
+        } catch (e) {
+          lenisInstance = null;
+        }
+      }
+
+      // Smooth anchor navigation via Lenis or native
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        if (anchor.dataset.scrollBound) return;
+        anchor.dataset.scrollBound = "1";
+        anchor.addEventListener("click", (e) => {
+          const targetId = anchor.getAttribute("href");
+          if (!targetId || targetId === "#") return;
+          const targetEl = document.querySelector(targetId);
+          if (!targetEl) return;
+          e.preventDefault();
+          if (lenisInstance) {
+            lenisInstance.scrollTo(targetEl, { offset: 0 });
+          } else {
+            targetEl.scrollIntoView({ behavior: "smooth" });
+          }
+        });
+      });
+
+      // Scroll-linked Hero Parallax & Progress Bar
+      if (!window.__parallaxBound) {
+        window.__parallaxBound = true;
+        const heroImg = document.getElementById("heroPhotoImg");
+        const first = document.getElementById("heroFirstName");
+        const last = document.getElementById("heroLastName");
+        const progress = document.getElementById("scrollProgressBar");
+
+        const onScrollFrame = () => {
+          const scrollY = window.scrollY || window.pageYOffset || 0;
+          const maxDoc = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const pct = Math.min(100, Math.max(0, (scrollY / maxDoc) * 100));
+          if (progress) progress.style.width = pct + "%";
+
+          if (!reducedMotion) {
+            const vh = window.innerHeight || 800;
+            const ratio = Math.min(1, Math.max(0, scrollY / vh));
+            if (heroImg) {
+              heroImg.style.transform = `translate3d(0, ${ratio * 60}px, 0) scale(${1 + ratio * 0.06})`;
+            }
+            if (first) {
+              first.style.transform = `translate3d(${-ratio * 24}px, 0, 0)`;
+            }
+            if (last) {
+              last.style.transform = `translate3d(${ratio * 24}px, 0, 0)`;
+            }
+          }
+        };
+
+        window.addEventListener("scroll", () => requestAnimationFrame(onScrollFrame), { passive: true });
+        onScrollFrame();
+      }
+    }
+
+    function observeReveals() {
+      const items = document.querySelectorAll(".reveal-item");
+      if (!("IntersectionObserver" in window)) {
+        items.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+      items.forEach(el => io.observe(el));
+    }
+
+    function renderAll() {
+      document.title = `${siteData.name} · Builder, Applied AI & Venture`;
+      const parts = (siteData.name || "Cédric Tzeuton").trim().split(/\s+/);
+      document.getElementById("heroFirstName").textContent = parts[0] || "Cédric";
+      document.getElementById("heroLastName").textContent = parts[parts.length - 1] || "Tzeuton";
+      document.getElementById("heroRegion").textContent = siteData.region;
+      document.getElementById("mobileMenuRegion").textContent = siteData.region;
+      document.getElementById("heroRole").textContent = siteData.role;
+      document.getElementById("heroBio").textContent = siteData.bio;
+      document.getElementById("footerName").textContent = siteData.name;
+      document.getElementById("footerRole").textContent = siteData.role;
+      document.getElementById("footerCopyright").textContent = `© 2026 ${siteData.name} · ${siteData.region}`;
+      document.getElementById("displayContactEmail").textContent = siteData.contactEmail || "your configured email";
+
+      if (siteData.heroPhoto) document.getElementById("heroPhotoImg").src = siteData.heroPhoto;
+      if (siteData.portraitPhoto) {
+        document.getElementById("portraitPhotoImg").src = siteData.portraitPhoto;
+        document.getElementById("footerWordmarkImg").src = siteData.portraitPhoto;
+      }
+
+      renderTimeline();
+      renderTrackRecord();
+      renderExpertise();
+      renderSignals();
+      renderSocials();
+      observeSurfaces();
+      observeReveals();
+      initScrollingEngine();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderTimeline() {
+      document.getElementById("timelineGrid").innerHTML = siteData.timeline.map(item => `
+        <div class="py-5 lg:px-6 first:pl-0 last:pr-0 space-y-1.5">
+          <div class="text-xs font-mono text-forest">${escapeHtml(item.period)}</div>
+          <div class="text-sm font-medium text-obsidian">${escapeHtml(item.label)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTrackRecord() {
+      const roles = ["All", ...Array.from(new Set(siteData.trackRecord.map(r => r.role)))];
+      const filterBar = document.getElementById("trackFilterBar");
+      filterBar.innerHTML = roles.map(role => {
+        const active = activeTrackFilter === role;
+        return `<button type="button" data-role="${escapeHtml(role)}" class="track-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-medium border transition-colors ${active ? 'bg-forest text-stonecream border-forest' : 'bg-transparent text-obsidian/65 border-obsidian/20 hover:border-obsidian'}">${escapeHtml(role)}</button>`;
+      }).join("");
+
+      filterBar.querySelectorAll(".track-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTrackFilter = btn.getAttribute("data-role");
+          renderTrackRecord();
+          observeReveals();
+        });
+      });
+
+      const items = activeTrackFilter === "All"
+        ? siteData.trackRecord
+        : siteData.trackRecord.filter(r => r.role === activeTrackFilter);
+
+      document.getElementById("trackRecordList").innerHTML = items.map(item => `
+        <article class="py-10 sm:py-12 first:pt-0 last:pb-0 space-y-5 reveal-item">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-mono uppercase tracking-[0.2em] text-forest">${escapeHtml(item.id)} · ${escapeHtml(item.role)}</span>
+            <span class="text-[11px] font-mono uppercase tracking-widest text-obsidian/50">${escapeHtml(item.era)}</span>
+          </div>
+
+          <h3 class="font-editorial-display uppercase text-3xl sm:text-5xl text-obsidian">${escapeHtml(item.org)}</h3>
+          <p class="text-base font-light text-obsidian/80 leading-relaxed">${escapeHtml(item.summary)}</p>
+
+          ${(item.kpis && item.kpis.length) ? `
+            <div class="flex flex-wrap gap-8 sm:gap-10 pt-2">
+              ${item.kpis.map(k => `
+                <div>
+                  <div class="font-editorial-display text-4xl sm:text-5xl text-forest">${escapeHtml(k.value)}</div>
+                  <div class="text-[11px] font-mono uppercase tracking-widest text-obsidian/55 mt-1">${escapeHtml(k.label)}</div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </article>
+      `).join("");
+    }
+
+    function renderExpertise() {
+      document.getElementById("expertiseNarrative").textContent = siteData.expertise.narrative;
+      document.getElementById("expertiseRolesList").innerHTML = siteData.expertise.roles.map((r, i) => `
+        <div class="py-5 sm:py-6 sm:px-5 first:pl-0 last:pr-0 space-y-2">
+          <div class="text-[11px] font-mono text-sage">0${i + 1}</div>
+          <div class="text-sm font-medium text-stonecream leading-snug">${escapeHtml(r)}</div>
+        </div>
+      `).join("");
+
+      const topics = siteData.expertise.topics || [];
+      const marquee = document.getElementById("expertiseMarquee");
+      marquee.innerHTML = [...topics, ...topics, ...topics].map(t => `
+        <button type="button" data-topic="${escapeHtml(t)}" class="topic-pill inline-flex items-center gap-6 sm:gap-8 font-editorial-display uppercase text-3xl sm:text-5xl text-stonecream/90 hover:text-sage transition-colors py-1">
+          <span>${escapeHtml(t)}</span>
+          <span class="text-sage text-xl">·</span>
+        </button>
+      `).join("");
+
+      marquee.querySelectorAll(".topic-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const topic = btn.getAttribute("data-topic");
+          const noteEl = document.getElementById("contactNote");
+          noteEl.value = `Hi Cédric, I'd love to connect regarding ${topic}.`;
+          const contactEl = document.getElementById("contact");
+          if (lenisInstance) lenisInstance.scrollTo(contactEl);
+          else contactEl.scrollIntoView({ behavior: "smooth" });
+          noteEl.focus();
+        });
+      });
+    }
+
+    function renderSignals() {
+      const tabs = ["All", "Education", "Awards", "Press", "Writing"];
+      const tabBar = document.getElementById("signalsTabBar");
+      tabBar.innerHTML = tabs.map(tab => {
+        const active = activeSignalsTab === tab;
+        return `<button type="button" data-tab="${tab}" class="signals-tab-btn px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-medium border transition-colors ${active ? 'bg-stonecream text-obsidian border-stonecream' : 'bg-transparent text-slate-300 border-white/20 hover:border-white'}">${tab}</button>`;
+      }).join("");
+
+      tabBar.querySelectorAll(".signals-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSignalsTab = btn.getAttribute("data-tab");
+          renderSignals();
+          observeReveals();
+        });
+      });
+
+      const show = (s) => activeSignalsTab === "All" || activeSignalsTab === s;
+      let html = "";
+
+      if (show("Education")) {
+        html += `
+          <div class="space-y-4 reveal-item">
+            <div class="text-xs font-mono uppercase tracking-[0.2em] text-sage">Education &amp; Languages</div>
+            <div class="divide-y divide-white/15 border-y border-white/15">
+              ${(siteData.signals.education || []).map(ed => `
+                <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span class="text-base font-medium text-stonecream">${escapeHtml(ed.school)}</span>
+                  <span class="text-xs font-mono uppercase tracking-wider text-slate-400">${escapeHtml(ed.detail)}</span>
+                </div>
+              `).join("")}
+            </div>
+            <p class="text-xs font-mono tracking-wider text-slate-400 pt-1">
+              Languages: ${(siteData.signals.languages || []).map(escapeHtml).join(" · ")}
+            </p>
+          </div>
+        `;
+      }
+
+      if (show("Awards")) {
+        html += `
+          <div class="space-y-4 reveal-item">
+            <div class="text-xs font-mono uppercase tracking-[0.2em] text-sage">Honors &amp; Certifications</div>
+            <div class="divide-y divide-white/15 border-y border-white/15">
+              ${siteData.signals.awards.map(a => `
+                <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span class="text-base font-medium text-stonecream">${escapeHtml(a.title)}</span>
+                  <span class="text-xs font-mono uppercase tracking-wider text-slate-400">${escapeHtml(a.org)}</span>
+                </div>
+              `).join("")}
+            </div>
+            <div class="space-y-2 pt-2">
+              ${siteData.signals.certifications.map(c => `
+                <div class="text-xs font-mono tracking-wider text-slate-300">${escapeHtml(c)}</div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (show("Press")) {
+        html += `
+          <div class="space-y-4 reveal-item">
+            <div class="text-xs font-mono uppercase tracking-[0.2em] text-sage">Press Mentions</div>
+            <div class="divide-y divide-white/15 border-y border-white/15">
+              ${siteData.signals.mentions.map(m => `
+                <div class="group py-4 flex items-center justify-between">
+                  <span class="text-base font-medium text-stonecream group-hover:text-sage transition-colors">${escapeHtml(m)}</span>
+                  <span class="text-[11px] font-mono uppercase tracking-widest text-sage opacity-0 group-hover:opacity-100 transition-opacity">${escapeHtml(m)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (show("Writing")) {
+        html += `
+          <div class="space-y-5 reveal-item">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono uppercase tracking-[0.2em] text-sage">Writing</span>
+              ${siteData.signals.allWritingUrl ? `<a href="${escapeHtml(siteData.signals.allWritingUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono uppercase tracking-wider text-stonecream underline underline-offset-4 hover:text-sage transition-colors">All writing on Medium ↗</a>` : ""}
+            </div>
+            <div class="space-y-4">
+              ${siteData.signals.writing.map(w => `
+                <article class="border-y border-white/15 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div class="space-y-2 max-w-2xl">
+                    <div class="text-xs font-mono text-sage">${escapeHtml(w.publication)}</div>
+                    <h3 class="text-xl font-medium text-stonecream">${escapeHtml(w.title)}</h3>
+                    <p class="text-sm font-light text-slate-300 leading-relaxed">${escapeHtml(w.excerpt)}</p>
+                  </div>
+                  ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stonecream text-obsidian text-xs font-medium hover:bg-sage transition-colors"><span>Read article</span><span>↗</span></a>` : ""}
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("signalsContent").innerHTML = html;
+    }
+
+    function renderSocials() {
+      document.getElementById("socialLinksRow").innerHTML = siteData.socials.map(s => `
+        <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-obsidian underline underline-offset-4 hover:text-forest transition-colors py-1">
+          <span>${escapeHtml(s.label)}</span>
+          <span>↗</span>
+        </a>
+      `).join("");
+    }
+
+    function observeSurfaces() {
+      const targets = document.querySelectorAll("[data-surface]");
+      const updateNav = () => {
+        const y = 40;
+        let currentSurface = "dark";
+        let currentSectionId = "about";
+        targets.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= y && rect.bottom > y) {
+            currentSurface = el.getAttribute("data-surface") || "dark";
+            if (el.id) currentSectionId = el.id;
+          }
+        });
+        document.body.classList.toggle("nav-on-dark", currentSurface === "dark");
+        document.body.classList.toggle("nav-on-light", currentSurface === "light");
+        document.querySelectorAll("[data-nav-target]").forEach(link => {
+          const isActive = link.getAttribute("data-nav-target") === currentSectionId;
+          link.classList.toggle("is-active", isActive);
+          const dot = link.querySelector(".active-dot");
+          if (dot) dot.classList.toggle("hidden", !isActive);
+        });
+      };
+      window.removeEventListener("scroll", window.__navScrollHandler);
+      window.__navScrollHandler = updateNav;
+      window.addEventListener("scroll", updateNav, { passive: true });
+      updateNav();
+    }
+
+    function renderMediaLibrary() {
+      const grid = document.getElementById("mediaLibraryGrid");
+      grid.innerHTML = STUDIO_PHOTOS.map(p => {
+        const isHero = siteData.heroPhoto === p.url;
+        return `
+          <button type="button" data-url="${escapeHtml(p.url)}" class="media-pick-btn text-left rounded-lg overflow-hidden border ${isHero ? 'border-forest ring-2 ring-forest/30' : 'border-slate-200'}">
+            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.label)}" class="w-full h-20 object-cover" />
+            <div class="p-1.5 text-[10px] font-medium truncate bg-white">${escapeHtml(p.label)}</div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".media-pick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          siteData.heroPhoto = btn.getAttribute("data-url");
+          saveSiteData();
+          renderAll();
+          renderMediaLibrary();
+          document.getElementById("edRawJson").value = JSON.stringify(siteData, null, 2);
+          showToast("Hero photo updated");
+        });
+      });
+    }
+
+    function syncEditorInputs() {
+      renderMediaLibrary();
+      document.getElementById("edName").value = siteData.name || "";
+      document.getElementById("edRegion").value = siteData.region || "";
+      document.getElementById("edRole").value = siteData.role || "";
+      document.getElementById("edBio").value = siteData.bio || "";
+      const getSocial = (lbl) => (siteData.socials.find(s => s.label === lbl) || {}).url || "";
+      document.getElementById("edLinkedin").value = getSocial("LinkedIn");
+      document.getElementById("edMedium").value = getSocial("Medium");
+      document.getElementById("edGithub").value = getSocial("GitHub");
+      document.getElementById("edContactEmail").value = siteData.contactEmail || "";
+      document.getElementById("edFormEndpoint").value = siteData.formEndpoint || "";
+      document.getElementById("edRawJson").value = JSON.stringify(siteData, null, 2);
+      document.getElementById("edJsonStatus").textContent = "";
+    }
+
+    function openEditor() {
+      syncEditorInputs();
+      if (lenisInstance) lenisInstance.stop();
+      document.getElementById("editorBackdrop").classList.remove("hidden");
+    }
+    function closeEditor() {
+      document.getElementById("editorBackdrop").classList.add("hidden");
+      if (lenisInstance) lenisInstance.start();
+    }
+
+    function bindQuickInput(id, onUpdate) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        onUpdate(e.target.value);
+        saveSiteData();
+        renderAll();
+        document.getElementById("edRawJson").value = JSON.stringify(siteData, null, 2);
+      });
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    const overlay = document.getElementById("mobileMenuOverlay");
+    document.getElementById("mobileMenuOpenBtn").addEventListener("click", () => {
+      if (lenisInstance) lenisInstance.stop();
+      overlay.classList.remove("hidden");
+    });
+    document.getElementById("mobileMenuCloseBtn").addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      if (lenisInstance) lenisInstance.start();
+    });
+    document.querySelectorAll(".mobile-nav-link").forEach(link => {
+      link.addEventListener("click", () => {
+        overlay.classList.add("hidden");
+        if (lenisInstance) lenisInstance.start();
+      });
+    });
+
+    document.getElementById("openEditorMobileBtn").addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      openEditor();
+    });
+    document.getElementById("openEditorFooterBtn").addEventListener("click", openEditor);
+    document.getElementById("closeEditorBtn").addEventListener("click", closeEditor);
+    document.getElementById("editorBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "editorBackdrop") closeEditor();
+    });
+
+    const openPrivacy = () => {
+      if (lenisInstance) lenisInstance.stop();
+      document.getElementById("privacyModal").classList.remove("hidden");
+    };
+    const closePrivacy = () => {
+      document.getElementById("privacyModal").classList.add("hidden");
+      if (lenisInstance) lenisInstance.start();
+    };
+    document.getElementById("openPrivacyBtn").addEventListener("click", openPrivacy);
+    document.getElementById("closePrivacyBtn").addEventListener("click", closePrivacy);
+    document.getElementById("closePrivacyOkBtn").addEventListener("click", closePrivacy);
+
+    bindQuickInput("edName", v => { siteData.name = v; });
+    bindQuickInput("edRegion", v => { siteData.region = v; });
+    bindQuickInput("edRole", v => { siteData.role = v; });
+    bindQuickInput("edBio", v => { siteData.bio = v; });
+    bindQuickInput("edContactEmail", v => { siteData.contactEmail = v; });
+    bindQuickInput("edFormEndpoint", v => { siteData.formEndpoint = v; });
+
+    const setSocial = (lbl, val) => {
+      const item = siteData.socials.find(s => s.label === lbl);
+      if (item) item.url = val;
+      else siteData.socials.push({ label: lbl, url: val });
+    };
+    bindQuickInput("edLinkedin", v => setSocial("LinkedIn", v));
+    bindQuickInput("edMedium", v => setSocial("Medium", v));
+    bindQuickInput("edGithub", v => setSocial("GitHub", v));
+
+    document.getElementById("applyJsonBtn").addEventListener("click", () => {
+      const status = document.getElementById("edJsonStatus");
+      try {
+        siteData = JSON.parse(document.getElementById("edRawJson").value);
+        saveSiteData();
+        renderAll();
+        syncEditorInputs();
+        status.textContent = "JSON applied successfully.";
+        status.className = "text-xs text-emerald-600";
+        showToast("Site content updated");
+      } catch (err) {
+        status.textContent = "Invalid JSON: " + err.message;
+        status.className = "text-xs text-rose-600";
+      }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      downloadFile("site-data.json", JSON.stringify(siteData, null, 2), "application/json");
+      showToast("Exported site-data.json");
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          siteData = JSON.parse(reader.result);
+          saveSiteData();
+          renderAll();
+          syncEditorInputs();
+          showToast("Imported site-data.json");
+        } catch (err) {
+          showToast("Invalid JSON file");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      siteData = JSON.parse(JSON.stringify(DEFAULT_SITE_DATA));
+      saveSiteData();
+      renderAll();
+      syncEditorInputs();
+      showToast("Reset to original content");
+    });
+
+    document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+      const currentHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const updated = currentHtml.replace(
+        /const DEFAULT_SITE_DATA = \{[\s\S]*?\n    \};/,
+        `const DEFAULT_SITE_DATA = ${JSON.stringify(siteData, null, 2)};`
+      );
+      downloadFile("index.html", updated, "text/html");
+      showToast("Downloaded standalone index.html");
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("contactEmail").value.trim();
+      const topic = document.getElementById("contactTopic").value;
+      const note = document.getElementById("contactNote").value.trim();
+      const feedback = document.getElementById("contactFormFeedback");
+
+      if (siteData.formEndpoint) {
+        try {
+          const res = await fetch(siteData.formEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ name, email, topic, note })
+          });
+          if (res.ok) {
+            feedback.textContent = `Thanks ${name}! Your note has been sent.`;
+            feedback.classList.remove("hidden");
+            e.target.reset();
+            return;
+          }
+        } catch (err) {}
+      }
+
+      if (siteData.contactEmail) {
+        const subject = encodeURIComponent(`[cedrictzeuton.com] ${topic} (${name})`);
+        const body = encodeURIComponent(`From: ${name} (${email})\nTopic: ${topic}\n\n${note}`);
+        window.open(`mailto:${siteData.contactEmail}?subject=${subject}&body=${body}`, "_blank");
+      }
+
+      feedback.textContent = `Note prepared for ${name} (${topic}).`;
+      feedback.classList.remove("hidden");
+      e.target.reset();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
