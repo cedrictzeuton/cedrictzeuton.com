@@ -209,7 +209,7 @@
 
     <div class="flex items-center justify-between pt-6 border-t border-white/15">
       <span id="mobileMenuRegion" class="text-xs font-mono tracking-widest text-slate-400">AFRICA · ASIA · EUROPE · LATAM</span>
-      <button id="openEditorMobileBtn" type="button" class="text-xs underline underline-offset-4 text-slate-300">Editor</button>
+      <button id="openEditorMobileBtn" type="button" style="display:none" class="text-xs underline underline-offset-4 text-slate-300">Editor</button>
     </div>
   </div>
 
@@ -455,7 +455,7 @@
           <div id="footerCopyright">© 2026 Cédric Olivier Tzeuton · AFRICA · ASIA · EUROPE · LATAM</div>
           <div class="flex items-center gap-6">
             <button id="openPrivacyBtn" type="button" class="hover:text-obsidian underline underline-offset-4 transition-colors">Privacy</button>
-            <button id="openEditorFooterBtn" type="button" class="inline-flex items-center gap-1.5 hover:text-obsidian underline underline-offset-4 transition-colors">
+            <button id="openEditorFooterBtn" type="button" style="display:none" class="inline-flex items-center gap-1.5 hover:text-obsidian underline underline-offset-4 transition-colors">
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
               <span>Editor</span>
             </button>
@@ -475,7 +475,7 @@
         </button>
       </div>
       <p class="text-sm text-obsidian/75 leading-relaxed">
-        This independent static website uses zero third-party ad trackers or analytics cookies. Edits made in the built-in Editor stay in your browser's local storage until you export JSON or download your updated HTML file.
+        This independent static website uses zero third-party ad trackers or analytics cookies.
       </p>
       <div class="pt-2 flex justify-end">
         <button id="closePrivacyOkBtn" type="button" class="px-5 py-2 rounded-full bg-obsidian text-stonecream text-xs font-medium hover:bg-forest transition-colors">Close</button>
@@ -727,6 +727,8 @@
     };
 
     const STORAGE_KEY = "cedric_minimalist_site_v9";
+    // Editor is only available after unlocking via /admin (per-tab session flag).
+    const IS_ADMIN = (() => { try { return sessionStorage.getItem("ct_admin_unlocked") === "1"; } catch (e) { return false; } })();
     let siteData = loadSiteData();
     let activeTrackFilter = "All";
     let activeSignalsTab = "All";
@@ -734,7 +736,7 @@
 
     function loadSiteData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = IS_ADMIN ? localStorage.getItem(STORAGE_KEY) : null;
         if (saved) return JSON.parse(saved);
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_SITE_DATA));
@@ -1145,6 +1147,7 @@
     }
 
     function openEditor() {
+      if (!IS_ADMIN) return;
       syncEditorInputs();
       if (lenisInstance) lenisInstance.stop();
       document.getElementById("editorBackdrop").classList.remove("hidden");
@@ -1196,6 +1199,10 @@
       openEditor();
     });
     document.getElementById("openEditorFooterBtn").addEventListener("click", openEditor);
+    if (IS_ADMIN) {
+      document.getElementById("openEditorMobileBtn").style.display = "";
+      document.getElementById("openEditorFooterBtn").style.display = "";
+    }
     document.getElementById("closeEditorBtn").addEventListener("click", closeEditor);
     document.getElementById("editorBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "editorBackdrop") closeEditor();
