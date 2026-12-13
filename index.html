@@ -147,7 +147,7 @@
   <!-- Minimalist Entrance Curtain -->
   <div id="entranceCurtain" class="fixed inset-0 z-50 bg-obsidian flex items-center justify-center pointer-events-none curtain-animate">
     <span class="font-editorial-display text-2xl sm:text-3xl text-stonecream uppercase">
-      Cédric <span class="ornament text-3xl sm:text-4xl text-sage">tzeuton</span>
+      Cédric <span class="ornament normal-case text-3xl sm:text-4xl text-sage">Tzeuton</span>
     </span>
   </div>
 
@@ -230,7 +230,7 @@
         <div class="lg:col-span-8">
           <h1 class="font-editorial-display uppercase text-[14vw] sm:text-[11.5vw] lg:text-[9.5vw] text-stonecream select-none drop-shadow-[0_2px_18px_rgba(11,13,12,0.55)]">
             <span id="heroFirstName" class="block will-change-transform">Cédric</span>
-            <span id="heroLastName" class="block lg:pl-24 ornament lowercase text-[16vw] sm:text-[13vw] lg:text-[10.5vw] text-sage will-change-transform">tzeuton</span>
+            <span id="heroLastName" class="block lg:pl-24 mt-[0.04em] ornament normal-case text-[16vw] sm:text-[13vw] lg:text-[10.5vw] text-sage will-change-transform">Tzeuton</span>
           </h1>
         </div>
 
@@ -438,22 +438,21 @@
           </div>
         </div>
 
-        <!-- Full-Width Big-Type Footer Wordmark -->
-        <div class="pt-10 border-t border-obsidian/15 flex items-center justify-between gap-3 sm:gap-4 select-none">
-          <span class="font-editorial-display uppercase text-[11.5vw] sm:text-[8.5vw] leading-none">Cédric</span>
-          <div class="w-12 h-16 sm:w-24 sm:h-28 rounded-xl overflow-hidden border border-obsidian/20 bg-obsidian shrink-0">
-            <img id="footerWordmarkImg" src="./assets/cedric-portrait.jpg" alt="Cédric Tzeuton" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+        <!-- Signature Footer Wordmark + Bottom Bar -->
+        <div class="border-t border-obsidian/15">
+          <div aria-hidden="true" class="pt-11 pb-9 sm:pt-16 sm:pb-12 flex items-baseline justify-center gap-x-[clamp(0.65rem,2.2vw,2rem)] select-none leading-none whitespace-nowrap">
+            <span id="footerFirstName" class="font-editorial-display uppercase text-[clamp(2.55rem,9.6vw,9rem)] leading-[0.9] text-obsidian">Cédric</span>
+            <span id="footerLastName" class="ornament normal-case text-[clamp(2.8rem,10.6vw,9.9rem)] leading-[0.9] text-[#5B7D67]">Tzeuton</span>
           </div>
-          <span class="font-editorial-display uppercase text-[11.5vw] sm:text-[8.5vw] leading-none">Tzeuton</span>
-        </div>
 
-        <!-- Bottom Bar -->
-        <footer class="pt-6 border-t border-obsidian/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-obsidian/60">
-          <div id="footerCopyright">© 2026 Cédric Olivier Tzeuton · AFRICA · ASIA · EUROPE · LATAM</div>
-          <div class="flex items-center gap-6">
-            <button id="openPrivacyBtn" type="button" class="hover:text-obsidian underline underline-offset-4 transition-colors">Privacy</button>
-          </div>
-        </footer>
+          <!-- Bottom Bar -->
+          <footer class="pt-6 border-t border-obsidian/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-obsidian/60">
+            <div id="footerCopyright">© 2026 Cédric Olivier Tzeuton · AFRICA · ASIA · EUROPE · LATAM</div>
+            <div class="flex items-center gap-6">
+              <button id="openPrivacyBtn" type="button" class="hover:text-obsidian underline underline-offset-4 transition-colors">Privacy</button>
+            </div>
+          </footer>
+        </div>
       </div>
     </section>
   </main>
@@ -712,6 +711,8 @@
       const parts = (siteData.name || "Cédric Tzeuton").trim().split(/\s+/);
       document.getElementById("heroFirstName").textContent = parts[0] || "Cédric";
       document.getElementById("heroLastName").textContent = parts[parts.length - 1] || "Tzeuton";
+      document.getElementById("footerFirstName").textContent = parts[0] || "Cédric";
+      document.getElementById("footerLastName").textContent = parts[parts.length - 1] || "Tzeuton";
       document.getElementById("heroRegion").textContent = siteData.region;
       document.getElementById("mobileMenuRegion").textContent = siteData.region;
       document.getElementById("heroRole").textContent = siteData.role;
@@ -723,7 +724,6 @@
       if (siteData.heroPhoto) document.getElementById("heroPhotoImg").src = siteData.heroPhoto;
       if (siteData.portraitPhoto) {
         document.getElementById("portraitPhotoImg").src = siteData.portraitPhoto;
-        document.getElementById("footerWordmarkImg").src = siteData.portraitPhoto;
       }
 
       renderTimeline();
